@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> {{ title }} </title>
+</head>
+<body>
+
+    Welcome to AutoML, Login Or Register with your username {{ user }}<br>
+
+    <form action="/auth" method="POST">
+        {% module xsrf_form_html() %}
+        <input type="text" name="name">
+        <input type="submit" value="Submit">
+    </form>
+
+    <ul>
+        {% for item in items %}
+            <li>{{ escape(item) }}</li>
+        {% end %}
+    </ul>
+    
+</body>
+</html>

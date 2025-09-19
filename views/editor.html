@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor</title>
+
+    <style>
+        .box{
+            border: 1px solid gray;
+            padding: 20px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="box" style="width: 80%; margin: 0 auto; padding: 30px; display: flex; flex-flow: column; gap: 10px;">
+        <h2>PyEditor</h2>
+        <input type="file" name="file1" id='file1' accept=".csv,.xlsx">
+        <button onclick="sendFile()">Send</button>
+        <div>
+            <!-- <form action=""> -->
+                <!-- {% module xsrf_form_html() %} -->
+                <textarea class="box" name="code_box" id="code_box" cols="30" rows="20">
+                </textarea>
+                <button onclick="runCode('code_box')">Run</button>
+                <div id="res">
+                </div>
+            <!-- </form> -->
+        </div>
+    </div>
+    <img src="data:image/png;base64,{{ plot_url }}">
+    
+</body>
+
+<script>
+
+    let drawImg = false;
+    let plotname;
+
+    var ws = new WebSocket("ws://localhost:2001/socket");
+
+    ws.onmessage = function (evt) {
+        console.log(evt)
+        document.getElementById('res').innerHTML = evt.data
+        console.log(evt.data)
+        // if(drawImg == true){
+            // drawImageFunc()
+        // }
+    }
+
+    async function runCode(box_id){
+        let code = document.getElementById(box_id).value
+        // if(code.includes('plt.show')){
+        //     console.log('caught')
+        //     plotname = `plot-${Math.random()}.png`;
+        //     code += `\n plt.savefig('plots/${plotname}')`
+        //     drawImg = true
+        //     // drawImage()
+        //     // console.log(code)
+        // }
+        ws.send(code);
+    }
+
+    async function sendFile(){
+        let fileInput = document.getElementById('file1');
+        const formData = new FormData()
+        formData.append('file', fileInput.files[0])
+        let res = await fetch('http://localhost:2001/upload', {
+            method: 'POST',
+            body: formData
+        })
+        let data = await res.json()
+        document.getElementById('res').innerHTML += data.table
+    }
+
+
+</script>
+
+</html>
